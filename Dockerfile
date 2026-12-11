@@ -2,21 +2,28 @@ FROM --platform=linux/amd64 ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt update -y && apt install -y \
+RUN apt update -y && apt install -y software-properties-common && \
+    add-apt-repository ppa:deadsnakes/ppa -y && \
+    apt update -y && apt install -y \
     openssh-server \
     sudo \
+    vim \
+    net-tools \
     curl \
+    wget \
+    git \
+    tzdata \
+    ffmpeg \
+    python3.11 \
+    python3.11-dev \
+    python3.11-distutils \
+    build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# إعداد sshd
-RUN mkdir -p /var/run/sshd
 
-# تحديد كلمة مرور root (غيّرها إلى ما تريد)
+RUN mkdir /var/run/sshd
 RUN echo "root:Mm90909090#" | chpasswd
-
-# السماح بتسجيل الدخول كـ root عبر SSH
-RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config && \
-    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
 
 EXPOSE 22
 
